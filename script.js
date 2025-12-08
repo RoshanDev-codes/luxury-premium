@@ -1,24 +1,9 @@
 const slideData = [
-  {
-    title: "Lost Whisper",
-    image: "./images/slide-1-new.jpg",
-  },
-  {
-    title: "Light Tension",
-    image: "./images/slide-2-new.jpg",
-  },
-  {
-    title: "Dim Elegance",
-    image: "./images/slide-3-new.jpg",
-  },
-  {
-    title: "Urban Dream",
-    image: "./images/slide-4-new.jpg",
-  },
-  {
-    title: "Soft Dusk",
-    image: "./images/slide-5-new.jpg",
-  },
+  { title: "Wind Stance", image: "./images/slide-1-new.jpg" },
+  { title: "Light Tension", image: "./images/slide-2-new.jpg" },
+  { title: "The Journey", image: "./images/golu-1-new.jpg" },
+  { title: "Itachi", image: "./images/itachi-1-new.jpg" },
+  { title: "Soft Dusk", image: "./images/slide-5-new.jpg" },
 ];
 
 const containery = document.querySelector(".containery");
@@ -27,36 +12,40 @@ const slider = document.querySelector(".slider");
 let frontSlideIndex = 0;
 let isSlideAnimating = false;
 
-function initializeSlider() {
-  slideData.forEach((slide, index) => {
+// 1. Build initial slides
+function init() {
+  slideData.forEach((data) => {
     const slides = document.createElement("div");
     slides.className =
-      "slide h-[400px] absolute w-1/2 top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md";
-    slides.innerHTML = ` <img
-            src="${slide.image}"
-            alt="${slide.title}"
-            class="absolute top-0 left-0 size-full object-cover"
-          />
-
-          <div class="relative size-full z-10 flex items-center justify-center">
-            <h1 class="text-[4rem] slide-title tracking-wide text-base-100 translate-y-4">
-            ${slide.title}
-            </h1>
-          </div>`;
+      "slide absolute h-[400px] w-1/2 max-sm:w-[70%] top-[45%] left-1/2 -translate-y-1/2 -translate-x-1/2";
+    slides.innerHTML = `
+      <img
+        src="${data.image}"
+        alt="${data.title}"
+        class="absolute top-0 left-0 size-full object-cover"
+      />
+      <div class="relative z-10 size-full flex items-center justify-center">
+        <h1
+          class="tracking-wider slide-title translate-y-4 xl:text-[4rem] max-xl:text-[3rem] max-md:text-[2rem] text-base-100"
+        >
+          ${data.title}
+        </h1>
+      </div>
+    `;
 
     slider.appendChild(slides);
   });
 
-  let slides = document.querySelectorAll(".slide");
+  const slides = document.querySelectorAll(".slide");
 
   slides.forEach((slide, index) => {
     gsap.set(slide, {
-      y: -15 + 15 * index + "%",
-      z: 15 * index,
+      y: -12 + 12 * index + "%",
+      z: 12 * index,
       opacity: 1,
     });
 
-    let title = slide.querySelectorAll(".slide-title");
+    const title = slide.querySelectorAll(".slide-title");
     new SplitText(title, {
       type: "words",
       mask: "words",
@@ -64,89 +53,68 @@ function initializeSlider() {
   });
 }
 
-document.addEventListener("DOMContentLoaded", function () {
-  initializeSlider();
+document.addEventListener("DOMContentLoaded", () => {
+  init();
 });
 
-let wheelAccumulator = 0;
-let wheelThreShold = 100;
-let isWheelActive = false;
+// 2. Wheel + touch
+
+let wheelAccumulator = 30;
+let wheelThreShold = 0;
 
 containery.addEventListener(
   "wheel",
-  function (e) {
+  (e) => {
     e.preventDefault();
 
-    if (isSlideAnimating || isWheelActive) return;
+    if (isSlideAnimating) return;
 
     wheelAccumulator += Math.floor(Math.abs(e.deltaY));
 
     if (wheelAccumulator > wheelThreShold) {
       wheelAccumulator = 0;
-      isWheelActive = true;
 
       const direction = e.deltaY > 0 ? "down" : "up";
       handleSlideChange(direction);
     }
-
-    setTimeout(() => {
-      isWheelActive = false;
-    }, 1200);
   },
-  {
-    passive: false,
-  }
+  { passive: false }
 );
 
-let isTouchActive = false;
 let touchStartX = 0;
 let touchStartY = 0;
-let touchThreShold = 50;
+let touchThreShold = 22;
 
 containery.addEventListener(
   "touchstart",
-  function (e) {
-    if (isSlideAnimating || isTouchActive) return;
-
+  (e) => {
     touchStartX = e.touches[0].clientX;
     touchStartY = e.touches[0].clientY;
   },
-  {
-    passive: true,
-  }
+  { passive: true }
 );
 
 containery.addEventListener(
   "touchend",
-  function (e) {
-    if (isSlideAnimating || isTouchActive) return;
-
+  (e) => {
     const touchEndX = e.changedTouches[0].clientX;
     const touchEndY = e.changedTouches[0].clientY;
+
     const deltaX = touchStartX - touchEndX;
     const deltaY = touchStartY - touchEndY;
 
-    let positiveDeltaX = Math.floor(Math.abs(deltaX));
-    let positiveDeltaY = Math.floor(Math.abs(deltaY));
-
-    console.log(deltaY);
+    const positiveDeltaX = Math.floor(Math.abs(deltaX));
+    const positiveDeltaY = Math.floor(Math.abs(deltaY));
 
     if (positiveDeltaY > touchThreShold && positiveDeltaY > positiveDeltaX) {
-      isTouchActive = true;
-      console.log(isTouchActive);
-
       const direction = deltaY > 0 ? "down" : "up";
       handleSlideChange(direction);
     }
-
-    setTimeout(() => {
-      isTouchActive = false;
-    }, 1200);
   },
-  {
-    passive: true,
-  }
+  { passive: true }
 );
+
+// 3. Scroll logic
 
 function handleSlideChange(direction) {
   if (isSlideAnimating) return;
@@ -161,61 +129,59 @@ function handleSlideChange(direction) {
 }
 
 function handleScrollDown() {
-  let slides = document.querySelectorAll(".slide");
-
+  const slides = document.querySelectorAll(".slide");
   const firstSlide = slides[0];
 
   frontSlideIndex = (frontSlideIndex + 1) % slideData.length;
-  let backIndex = (frontSlideIndex + 4) % slideData.length;
 
-  let newSlideData = slideData[backIndex];
+  const newBackIndex = (frontSlideIndex + 4) % slideData.length;
+  const newSlideData = slideData[newBackIndex];
 
   const newSlide = document.createElement("div");
-
   newSlide.className =
-    "slide h-[400px] absolute w-1/2 top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md";
-  newSlide.innerHTML = `<img
-            src="${newSlideData.image}"
-            alt="${newSlideData.title}"
-            class="absolute top-0 left-0 size-full object-cover"
-          />
-
-          <div class="relative size-full z-10 flex items-center justify-center">
-            <h1 class="text-[4rem] slide-title tracking-wide text-base-100 translate-y-4">
-            ${newSlideData.title}
-            </h1>
-          </div>`;
+    "slide absolute h-[400px] w-1/2 max-sm:w-[70%] top-[45%] left-1/2 -translate-y-1/2 -translate-x-1/2";
+  newSlide.innerHTML = `
+    <img
+      src="${newSlideData.image}"
+      alt="${newSlideData.title}"
+      class="absolute top-0 left-0 size-full object-cover"
+    />
+    <div class="relative z-10 size-full flex items-center justify-center">
+      <h1
+        class="tracking-wider slide-title translate-y-4 xl:text-[4rem] max-xl:text-[3rem] max-md:text-[2rem] text-base-100"
+      >
+        ${newSlideData.title}
+      </h1>
+    </div>
+  `;
 
   slider.appendChild(newSlide);
 
   gsap.set(newSlide, {
-    y: -15 + 15 * 5 + "%",
-    z: 15 * 5,
+    y: -12 + 12 * 5 + "%",
+    z: 12 * 5,
     opacity: 0,
   });
 
   const newTitle = newSlide.querySelector(".slide-title");
-
   const newSplit = new SplitText(newTitle, {
     type: "words",
     mask: "words",
   });
 
-  gsap.set(newSplit.words, {
-    yPercent: 100,
-  });
+  gsap.set(newSplit.words, { yPercent: 100 });
 
-  let allSlides = document.querySelectorAll(".slide");
+  const allSlides = document.querySelectorAll(".slide");
 
   allSlides.forEach((slide, index) => {
-    let targetPosition = index - 1;
+    const targetPosition = index - 1;
 
     gsap.to(slide, {
-      y: -15 + 15 * targetPosition + "%",
-      z: 15 * targetPosition,
-      ease: "power3.inOut",
-      duration: 1,
+      y: -12 + 12 * targetPosition + "%",
+      z: 12 * targetPosition,
+      ease: "power4.inOut",
       opacity: targetPosition < 0 ? 0 : 1,
+      duration: 0.8,
       onComplete: () => {
         if (index === 0) {
           firstSlide.remove();
@@ -223,63 +189,65 @@ function handleScrollDown() {
         }
       },
     });
+  });
 
-    gsap.to(newSplit.words, {
-      yPercent: 0,
-      duration: 0.8,
-      stagger: 0.15,
-      ease: "power3.out",
-      delay: 0.5,
-    });
+  gsap.to(newSplit.words, {
+    yPercent: 0,
+    duration: 0.8,
+    stagger: 0.15,
+    ease: "power3.out",
+    delay: 0.3,
   });
 }
 
 function handleScrollUp() {
-  let slides = document.querySelectorAll(".slide");
-
-  let lastSlide = slides[slideData.length - 1];
+  const slides = document.querySelectorAll(".slide");
+  const lastSlide = slides[slideData.length - 1];
 
   frontSlideIndex = (frontSlideIndex - 1 + slideData.length) % slideData.length;
 
-  let prevSlideData = slideData[frontSlideIndex];
+  const prevSlideData = slideData[frontSlideIndex];
 
-  const newSlide = document.createElement("div");
+  const prevSlide = document.createElement("div");
+  prevSlide.className =
+    "slide absolute h-[400px] w-1/2 max-sm:w-[70%] top-[45%] left-1/2 -translate-y-1/2 -translate-x-1/2";
 
-  newSlide.className =
-    "slide h-[400px] absolute w-1/2 top-[45%] left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-md";
+  prevSlide.innerHTML = `
+    <img
+      src="${prevSlideData.image}"
+      alt="${prevSlideData.title}"
+      class="absolute top-0 left-0 size-full object-cover"
+    />
+    <div class="relative z-10 size-full flex items-center justify-center">
+      <h1
+        class="tracking-wider slide-title translate-y-4 xl:text-[4rem] max-xl:text-[3rem] max-md:text-[2rem] text-base-100"
+      >
+        ${prevSlideData.title}
+      </h1>
+    </div>
+  `;
 
-  newSlide.innerHTML = `<img
-            src="${prevSlideData.image}"
-            alt="${prevSlideData.title}"
-            class="absolute top-0 left-0 size-full object-cover"
-          />
+  slider.prepend(prevSlide);
 
-          <div class="relative size-full z-10 flex items-center justify-center">
-            <h1 class="text-[4rem] slide-title tracking-wide text-base-100 translate-y-4">
-            ${prevSlideData.title}
-            </h1>
-          </div>`;
-
-  slider.prepend(newSlide);
-
-  gsap.set(newSlide, {
-    y: -15 + 15 * -1 + "%",
-    z: 15 * -1,
+  gsap.set(prevSlide, {
+    y: -12 + 12 * -1 + "%",
+    z: 12 * -1,
     opacity: 0,
   });
 
-  let allSlides = document.querySelectorAll(".slide");
-  allSlides.forEach((slide, i) => {
-    let targetPosition = i;
+  const allSlides = document.querySelectorAll(".slide");
+
+  allSlides.forEach((slide, index) => {
+    const targetPosition = index;
 
     gsap.to(slide, {
-      y: -15 + 15 * targetPosition + "%",
-      z: 15 * targetPosition,
-      ease: "power3.inOut",
-      duration: 1,
+      y: -12 + 12 * targetPosition + "%",
+      z: 12 * targetPosition,
+      ease: "power4.inOut",
       opacity: targetPosition > 4 ? 0 : 1,
+      duration: 0.8,
       onComplete: () => {
-        if (i === slideData.length - 1) {
+        if (index === slideData.length - 1) {
           lastSlide.remove();
           isSlideAnimating = false;
         }
@@ -295,15 +263,40 @@ function handleScrollUp() {
     mask: "words",
   });
 
-  gsap.set(newSplit.words, {
-    yPercent: -100,
-  });
+  gsap.set(newSplit.words, { yPercent: -100 });
 
   gsap.to(newSplit.words, {
     yPercent: 0,
     duration: 0.8,
-    ease: "power4.Out",
     stagger: 0.15,
-    delay: 0.5,
+    ease: "power3.out",
+    delay: 0.3,
   });
 }
+
+// 4. Loader timeline
+
+window.addEventListener("load", () => {
+  const tl = gsap.timeline();
+
+  tl.to(".loader-bar", {
+    scaleX: 1,
+    duration: 1.2,
+    ease: "power2.out",
+  })
+    .to(
+      ".loader",
+      {
+        yPercent: -100,
+        duration: 0.8,
+        ease: "power3.inOut",
+      },
+      "+=0.2"
+    )
+    .set(".loader", { display: "none" })
+    .to(".site-wrapper", {
+      opacity: 1,
+      duration: 0.8,
+      ease: "power2.out",
+    });
+});

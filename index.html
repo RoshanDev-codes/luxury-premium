@@ -4,50 +4,61 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="src/output.css" />
-    <title>GSap-1</title>
+    <title>GSap-1-new</title>
   </head>
   <body>
-    <nav
-      class="fixed w-full tracking-wider z-10 flex items-center text-sm uppercase px-[2rem] py-[2rem]"
+    <!-- Loader overlay -->
+    <div
+      class="loader fixed inset-0 z-50 bg-base-400 text-base-100 flex items-center justify-center"
     >
-      <div class="flex-1 flex items-center">
-        <a href="#" class="px-4 py-2 rounded-md bg-base-500 text-base-100"
-          >Maison Verin</a
-        >
+      <div class="flex flex-col items-center gap-2">
+        <span class="text-[10px] tracking-[0.25em] uppercase">Loading</span>
+        <div class="h-[2px] w-24 bg-base-300 overflow-hidden mt-2">
+          <div
+            class="loader-bar h-full w-full bg-base-100 origin-left scale-x-0"
+          ></div>
+        </div>
       </div>
-
-      <div class="flex-[2] flex items-center justify-center gap-10">
-        <a href="#" class="px-4 py-2 rounded-md bg-base-200 text-base-100"
-          >Lookbook</a
-        >
-        <a href="#" class="px-4 py-2 rounded-md bg-base-200 text-base-100"
-          >Portrait Series</a
-        >
-        <a href="#" class="px-4 py-2 rounded-md bg-base-200 text-base-100"
-          >Studio General</a
-        >
-        <a href="#" class="px-4 py-2 rounded-md bg-base-200 text-base-100"
-          >Contact</a
-        >
-      </div>
-
-      <div class="flex-1 flex items-center justify-end">
-        <a href="#" class="px-4 py-2 rounded-md bg-base-200 text-base-100"
-          >Join Maison</a
-        >
-      </div>
-    </nav>
-
-    <div class="containery relative bg-base-400 w-full h-svh overflow-hidden">
-      <div class="slider w-full absolute h-svh overflow-hidden"></div>
     </div>
 
-    <footer
-      class="fixed flex items-center justify-between bottom-0 w-full z-10 text-base-100 uppercase text-sm px-[3rem] py-[2rem]"
-    >
-      <p class="tracking-wider">Experiment 3 / Scroll_Powered Slider</p>
-      <p class="tracking-wider">Developed by Roshan</p>
-    </footer>
+    <!-- Everything else goes inside this wrapper -->
+    <div class="site-wrapper opacity-0">
+      <nav
+        class="fixed w-full z-10 flex items-center uppercase text-base-100 text-xs min-[800px]:text-[13px] lg:text-[16px] min-[800px]:px-6 px-4 pt-4 lg:pt-6 lg:px-8 tracking-wider"
+      >
+        <div class="flex-1 flex items-center">
+          <a
+            href="#"
+            class="bg-base-500 text-base-400 font-semibold px-2 py-1.5 rounded-md"
+            >Masion Verin</a
+          >
+        </div>
+
+        <div
+          class="hidden min-[800px]:flex flex-[3] gap-10 items-center justify-center whitespace-nowrap"
+        >
+          <a href="#">Lookbook</a>
+          <a href="#">Portrait Series</a>
+          <a href="#">Studio General</a>
+          <a href="#">Contact</a>
+        </div>
+
+        <div class="flex-1 flex items-center justify-end">
+          <a href="#">Join Maison</a>
+        </div>
+      </nav>
+
+      <div class="containery bg-base-400 relative w-full h-svh overflow-hidden">
+        <div class="slider absolute w-full h-svh overflow-hidden"></div>
+      </div>
+
+      <footer
+        class="text-base-100 fixed z-10 bottom-0 flex w-full items-center justify-between uppercase tracking-wider px-4 pb-4 text-xs min-[800px]:text-[13px] lg:text-[16px] min-[800px]:px-6"
+      >
+        <p class="max-[490px]:max-w-[150px]">Experiment 7 Scroll_GSAP_Slider</p>
+        <p class="max-[490px]:max-w-[100px] text-right">Developed by Roshan</p>
+      </footer>
+    </div>
 
     <!-- GSAP core -->
     <script src="https://cdn.jsdelivr.net/npm/gsap/dist/gsap.min.js"></script>
