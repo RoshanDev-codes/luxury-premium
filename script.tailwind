@@ -1,0 +1,5 @@
+npx tailwindcss -i ./src/input.css -o ./src/output.css --watch
+
+ease-[cubic-bezier(0.075, 0.82, 0.165, 1)]
+
+background: #dfdbd5;

@@ -1,302 +1,170 @@
-const slideData = [
-  { title: "Wind Stance", image: "./images/slide-1-new.jpg" },
-  { title: "Light Tension", image: "./images/slide-2-new.jpg" },
-  { title: "The Journey", image: "./images/golu-1-new.jpg" },
-  { title: "Itachi", image: "./images/itachi-1-new.jpg" },
-  { title: "Soft Dusk", image: "./images/slide-5-new.jpg" },
-];
+// Grab important DOM elements
+const enterButton = document.querySelector(".enter-button");
+const enterAudio = document.querySelector(".enter-audio");
+const bgMusic = document.querySelector(".bg-music");
+const musicUI = document.querySelector(".music-ui"); // visualizer wrapper
 
-const containery = document.querySelector(".containery");
-const slider = document.querySelector(".slider");
+// State flags
+let isAudioPlaying = false; // is bg music currently playing?
+let isAudioUnlocked = false; // has user interacted (so browser allows play)?
 
-let frontSlideIndex = 0;
-let isSlideAnimating = false;
+// =======================
+// Loader → Enter button
+// =======================
 
-// 1. Build initial slides
-function init() {
-  slideData.forEach((data) => {
-    const slides = document.createElement("div");
-    slides.className =
-      "slide absolute h-[400px] w-1/2 max-sm:w-[70%] top-[45%] left-1/2 -translate-y-1/2 -translate-x-1/2";
-    slides.innerHTML = `
-      <img
-        src="${data.image}"
-        alt="${data.title}"
-        class="absolute top-0 left-0 size-full object-cover"
-      />
-      <div class="relative z-10 size-full flex items-center justify-center">
-        <h1
-          class="tracking-wider slide-title translate-y-4 xl:text-[4rem] max-xl:text-[3rem] max-md:text-[2rem] text-base-100"
-        >
-          ${data.title}
-        </h1>
-      </div>
-    `;
-
-    slider.appendChild(slides);
+window.addEventListener("load", () => {
+  gsap.to(".loader-bar", {
+    scaleX: 1,
+    duration: 1.8,
+    ease: "power3.out",
+    onComplete: () => {
+      // fade out "Loading" text + bar
+      gsap.to(".loaders", {
+        opacity: 0,
+        duration: 0.4,
+        ease: "power3.out",
+        onComplete: () => {
+          // show Enter button
+          gsap.to(".enter-button", {
+            opacity: 1,
+            duration: 0.7,
+            ease: "power1.out",
+            scale: 1.2,
+            onComplete: () => {
+              // make button clickable after animation
+              if (enterButton) {
+                enterButton.classList.remove("pointer-events-none");
+              }
+            },
+          });
+        },
+      });
+    },
   });
-
-  const slides = document.querySelectorAll(".slide");
-
-  slides.forEach((slide, index) => {
-    gsap.set(slide, {
-      y: -12 + 12 * index + "%",
-      z: 12 * index,
-      opacity: 1,
-    });
-
-    const title = slide.querySelectorAll(".slide-title");
-    new SplitText(title, {
-      type: "words",
-      mask: "words",
-    });
-  });
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  init();
 });
 
-// 2. Wheel + touch
+// =======================
+// Enter click
+// 1) play enter sound
+// 2) hide loader, show wrapper
+// 3) start bg music + visualizer
+// =======================
 
-let wheelAccumulator = 30;
-let wheelThreShold = 0;
+enterButton.addEventListener("click", () => {
+  // small click sfx
+  if (enterAudio) {
+    enterAudio.currentTime = 0;
+    enterAudio.play().catch((err) => {
+      console.log("enter audio play blocked", err);
+    });
+  }
 
-containery.addEventListener(
-  "wheel",
-  (e) => {
-    e.preventDefault();
+  // fade out button, then slide loader, then show main wrapper
+  gsap.to(enterButton, {
+    opacity: 0,
+    duration: 0.3,
+    ease: "power1.out",
+    onComplete: () => {
+      gsap.to(".loader", {
+        yPercent: -100,
+        duration: 1,
+        ease: "power2.out",
+        onComplete: () => {
+          gsap.to(".wrapper", {
+            opacity: 1,
+            duration: 0.5,
+            ease: "power1.inOut",
+            onComplete: async () => {
+              // now page is visible, unlock and start bg music once
+              isAudioUnlocked = true;
 
-    if (isSlideAnimating) return;
+              if (bgMusic && isAudioUnlocked) {
+                try {
+                  bgMusic.currentTime = 0;
+                  await bgMusic.play();
+                  isAudioPlaying = true;
 
-    wheelAccumulator += Math.floor(Math.abs(e.deltaY));
+                  // turn on visualizer animation
+                  musicUI.classList.add("music-playing");
+                } catch (err) {
+                  console.warn("bg music blocked", err);
+                  isAudioPlaying = false;
+                }
+              }
+            },
+          });
+        },
+      });
+    },
+  });
+});
 
-    if (wheelAccumulator > wheelThreShold) {
-      wheelAccumulator = 0;
+// =======================
+// Visualizer click toggle
+// clicking the bars will
+// play/pause bg music
+// =======================
 
-      const direction = e.deltaY > 0 ? "down" : "up";
-      handleSlideChange(direction);
-    }
-  },
-  { passive: false }
-);
+function toggleMusic() {
+  // safety: if audio element missing or never unlocked, do nothing
+  if (!bgMusic || !isAudioUnlocked) return;
 
-let touchStartX = 0;
-let touchStartY = 0;
-let touchThreShold = 22;
-
-containery.addEventListener(
-  "touchstart",
-  (e) => {
-    touchStartX = e.touches[0].clientX;
-    touchStartY = e.touches[0].clientY;
-  },
-  { passive: true }
-);
-
-containery.addEventListener(
-  "touchend",
-  (e) => {
-    const touchEndX = e.changedTouches[0].clientX;
-    const touchEndY = e.changedTouches[0].clientY;
-
-    const deltaX = touchStartX - touchEndX;
-    const deltaY = touchStartY - touchEndY;
-
-    const positiveDeltaX = Math.floor(Math.abs(deltaX));
-    const positiveDeltaY = Math.floor(Math.abs(deltaY));
-
-    if (positiveDeltaY > touchThreShold && positiveDeltaY > positiveDeltaX) {
-      const direction = deltaY > 0 ? "down" : "up";
-      handleSlideChange(direction);
-    }
-  },
-  { passive: true }
-);
-
-// 3. Scroll logic
-
-function handleSlideChange(direction) {
-  if (isSlideAnimating) return;
-
-  isSlideAnimating = true;
-
-  if (direction === "down") {
-    handleScrollDown();
+  if (isAudioPlaying) {
+    // turn OFF
+    bgMusic.pause();
+    isAudioPlaying = false;
+    musicUI.classList.remove("music-playing"); // stop bar animation (CSS)
   } else {
-    handleScrollUp();
+    // turn ON
+    bgMusic.currentTime = 0;
+    bgMusic.play().catch(() => {});
+    isAudioPlaying = true;
+    musicUI.classList.add("music-playing");
   }
 }
 
-function handleScrollDown() {
-  const slides = document.querySelectorAll(".slide");
-  const firstSlide = slides[0];
+// click anywhere on the visualizer to toggle
+musicUI.addEventListener("click", () => {
+  toggleMusic();
+});
 
-  frontSlideIndex = (frontSlideIndex + 1) % slideData.length;
+// =======================
+// Card hover / tap sound
+// =======================
 
-  const newBackIndex = (frontSlideIndex + 4) % slideData.length;
-  const newSlideData = slideData[newBackIndex];
+// audio for card interactions
+const cardHoverAudio = document.querySelector(".card-hover-audio");
+// all cards (wrapper has .group)
+const cards = document.querySelectorAll(".group");
 
-  const newSlide = document.createElement("div");
-  newSlide.className =
-    "slide absolute h-[400px] w-1/2 max-sm:w-[70%] top-[45%] left-1/2 -translate-y-1/2 -translate-x-1/2";
-  newSlide.innerHTML = `
-    <img
-      src="${newSlideData.image}"
-      alt="${newSlideData.title}"
-      class="absolute top-0 left-0 size-full object-cover"
-    />
-    <div class="relative z-10 size-full flex items-center justify-center">
-      <h1
-        class="tracking-wider slide-title translate-y-4 xl:text-[4rem] max-xl:text-[3rem] max-md:text-[2rem] text-base-100"
-      >
-        ${newSlideData.title}
-      </h1>
-    </div>
-  `;
-
-  slider.appendChild(newSlide);
-
-  gsap.set(newSlide, {
-    y: -12 + 12 * 5 + "%",
-    z: 12 * 5,
-    opacity: 0,
-  });
-
-  const newTitle = newSlide.querySelector(".slide-title");
-  const newSplit = new SplitText(newTitle, {
-    type: "words",
-    mask: "words",
-  });
-
-  gsap.set(newSplit.words, { yPercent: 100 });
-
-  const allSlides = document.querySelectorAll(".slide");
-
-  allSlides.forEach((slide, index) => {
-    const targetPosition = index - 1;
-
-    gsap.to(slide, {
-      y: -12 + 12 * targetPosition + "%",
-      z: 12 * targetPosition,
-      ease: "power4.inOut",
-      opacity: targetPosition < 0 ? 0 : 1,
-      duration: 0.8,
-      onComplete: () => {
-        if (index === 0) {
-          firstSlide.remove();
-          isSlideAnimating = false;
-        }
-      },
-    });
-  });
-
-  gsap.to(newSplit.words, {
-    yPercent: 0,
-    duration: 0.8,
-    stagger: 0.15,
-    ease: "power3.out",
-    delay: 0.3,
-  });
+// play hover/tap sound safely
+function playCardSound() {
+  if (!cardHoverAudio || !isAudioUnlocked) return;
+  cardHoverAudio.currentTime = 0;
+  cardHoverAudio.play().catch(() => {});
 }
 
-function handleScrollUp() {
-  const slides = document.querySelectorAll(".slide");
-  const lastSlide = slides[slideData.length - 1];
-
-  frontSlideIndex = (frontSlideIndex - 1 + slideData.length) % slideData.length;
-
-  const prevSlideData = slideData[frontSlideIndex];
-
-  const prevSlide = document.createElement("div");
-  prevSlide.className =
-    "slide absolute h-[400px] w-1/2 max-sm:w-[70%] top-[45%] left-1/2 -translate-y-1/2 -translate-x-1/2";
-
-  prevSlide.innerHTML = `
-    <img
-      src="${prevSlideData.image}"
-      alt="${prevSlideData.title}"
-      class="absolute top-0 left-0 size-full object-cover"
-    />
-    <div class="relative z-10 size-full flex items-center justify-center">
-      <h1
-        class="tracking-wider slide-title translate-y-4 xl:text-[4rem] max-xl:text-[3rem] max-md:text-[2rem] text-base-100"
-      >
-        ${prevSlideData.title}
-      </h1>
-    </div>
-  `;
-
-  slider.prepend(prevSlide);
-
-  gsap.set(prevSlide, {
-    y: -12 + 12 * -1 + "%",
-    z: 12 * -1,
-    opacity: 0,
-  });
-
-  const allSlides = document.querySelectorAll(".slide");
-
-  allSlides.forEach((slide, index) => {
-    const targetPosition = index;
-
-    gsap.to(slide, {
-      y: -12 + 12 * targetPosition + "%",
-      z: 12 * targetPosition,
-      ease: "power4.inOut",
-      opacity: targetPosition > 4 ? 0 : 1,
-      duration: 0.8,
-      onComplete: () => {
-        if (index === slideData.length - 1) {
-          lastSlide.remove();
-          isSlideAnimating = false;
-        }
-      },
-    });
-  });
-
-  const frontSlide = slider.querySelectorAll(".slide")[4];
-  const frontTitle = frontSlide.querySelector(".slide-title");
-
-  const newSplit = new SplitText(frontTitle, {
-    type: "words",
-    mask: "words",
-  });
-
-  gsap.set(newSplit.words, { yPercent: -100 });
-
-  gsap.to(newSplit.words, {
-    yPercent: 0,
-    duration: 0.8,
-    stagger: 0.15,
-    ease: "power3.out",
-    delay: 0.3,
-  });
+// stop sound (for desktop mouseleave)
+function stopCardSound() {
+  if (!cardHoverAudio) return;
+  cardHoverAudio.pause();
+  cardHoverAudio.currentTime = 0;
 }
 
-// 4. Loader timeline
+// desktop has real hover
+const hasHover = window.matchMedia("(hover: hover)").matches;
 
-window.addEventListener("load", () => {
-  const tl = gsap.timeline();
-
-  tl.to(".loader-bar", {
-    scaleX: 1,
-    duration: 1.2,
-    ease: "power2.out",
-  })
-    .to(
-      ".loader",
-      {
-        yPercent: -100,
-        duration: 0.8,
-        ease: "power3.inOut",
-      },
-      "+=0.2"
-    )
-    .set(".loader", { display: "none" })
-    .to(".site-wrapper", {
-      opacity: 1,
-      duration: 0.8,
-      ease: "power2.out",
+cards.forEach((card) => {
+  if (hasHover) {
+    // DESKTOP: hover in/out
+    card.addEventListener("mouseenter", playCardSound);
+    card.addEventListener("mouseleave", stopCardSound);
+  } else {
+    // MOBILE: tap to toggle overlay + play sound
+    card.addEventListener("click", () => {
+      // toggle class for visual state (you can style .tapped in CSS)
+      card.classList.toggle("tapped");
+      playCardSound();
     });
+  }
 });

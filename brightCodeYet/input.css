@@ -1,0 +1,27 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Bilbo+Swash+Caps&family=Bodoni+Moda+SC:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Italianno&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Parisienne&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Xanh+Mono:ital@0;1&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Geist Mono", monospace;
+}
+
+.flip-3d {
+  transform-style: preserve-3d;
+}
+
+.group:hover .flip-3d {
+  transform: rotateY(180deg);
+}

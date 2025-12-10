@@ -1,0 +1,82 @@
+@import url("https://fonts.googleapis.com/css2?family=Geist+Mono:wght@100..900&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Bilbo+Swash+Caps&family=Bodoni+Moda+SC:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Italianno&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Parisienne&display=swap");
+
+@import url("https://fonts.googleapis.com/css2?family=Xanh+Mono:ital@0;1&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Geist Mono", monospace;
+}
+
+.flip-3d {
+  transform-style: preserve-3d;
+}
+
+.group:hover .flip-3d {
+  transform: rotateY(180deg);
+}
+
+.enter-btn {
+  transform-origin: center center;
+}
+
+@layer base {
+  @font-face {
+    font-family: "Xanh Mono";
+    src: url("/fonts/XanhMono-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
+}
+
+@keyframes indicator-line {
+  0% {
+    height: 8px;
+    transform: translateY(0);
+  }
+  50% {
+    height: 18px;
+    transform: translateY(-3px);
+  }
+  100% {
+    height: 4px;
+    transform: translateY(0);
+  }
+}
+
+/* base state: no animation */
+.indicator-line {
+  animation: none;
+}
+
+/* active state: slow, staggered animation */
+.music-playing .indicator-line:nth-child(1) {
+  animation: indicator-line 1.6s ease-in-out infinite;
+  animation-delay: 0s;
+}
+
+.music-playing .indicator-line:nth-child(2) {
+  animation: indicator-line 1.6s ease-in-out infinite;
+  animation-delay: 0.15s;
+}
+
+.music-playing .indicator-line:nth-child(3) {
+  animation: indicator-line 1.6s ease-in-out infinite;
+  animation-delay: 0.3s;
+}
+
+.music-playing .indicator-line:nth-child(4) {
+  animation: indicator-line 1.6s ease-in-out infinite;
+  animation-delay: 0.45s;
+}
